@@ -69,91 +69,54 @@ MacOS is supported for commandline `example/` already; supporting Linux is desir
 
 # High Level Leafra SDK Structure
 
-```
-example/ → this folder has the example apps built with sdk  
-example_files/ → sample files used for testing, development (pdf, txt)  
+```mermaid
+flowchart TD
+    subgraph APP["Application Layer"]
+        RN["Leafra App<br/>React Native / Expo"]
+        CLI["Command-line App<br/>sdkcmdapp/"]
+        NA["Native Applications"]
+    end
 
-Leafra/ → React Native app (uses Expo)  
-  android → generated android project  
-  assets → icons  
-  components → actual typescript files  
-  config → SDK configuration bindings exposed to RN apps  
-  ios → generated XCode project for iOS  
-  node_modules → react native node modules  
-  app.json  
-  App.tsx  
-  BUILD_INSTRUCTIONS  
-  index.ts  
-  metro.config.js  
-  package-lock.json  
-  package.json  
-  react-native.conf  
-  README.md  
+    subgraph BRIDGE["Platform Bridge Layer"]
+        RNB["React Native Bridge<br/>react-native/"]
+        NB["Swift / Kotlin Bridge<br/>native/ — Planned"]
+    end
 
-sdkcmdapp/ → command line app  
-  build/ → temp build files  
-  CMakeLists.txt  
-  README  
-  sdkcmdline.cpp → command line app  
+    subgraph SDK["Core C++ SDK — sdk/corecpp/"]
+        CORE["Leafra Core API"]
+        CHAT["Chat"]
+        RAG["RAG Pipeline"]
+        PARSE["Document Parsing"]
+        CHUNK["Document Chunking"]
 
-sdk/ → this folder contains the core sdk  
-  build/ → temp build files  
-  corecpp/  
-    build/ → temp build files  
-    src/  
-      unit_tests/ → working unit tests  
-      data_processor.cpp  
-      leafra_chunker.cpp → chunker for RAG  
-      leafra_core.cpp → core logic and API of the SDK resides here (RAG/Chat etc.)  
-      leafra_coreml.mm → wrapper class for coreml (mainly used for embeddings)  
-      leafra_debug.cpp  
-      leafra_faiss.cpp → wrapper class for faiss  
-      leafra_filemanager.cpp → x platform file management facilities  
-      leafra_llamacpp.cpp → wrapper class for llama.cpp  
-      leafra_parsing_adapter_docx.cpp → not implemented yet  
-      leafra_parsing_adapter_excel.cpp → not implemented yet  
-      leafra_parsing_adapter_pdf.cpp → parsing adapter for pdf files  
-      leafra_parsing_adapter_txt.cpp → parsing adapter for txt files  
-      leafra_parsing.cpp → top level parsing class for documents  
-      leafra_sentencepiece.cpp → wrapper for sentencepiece tokenizer  
-      leafra_sqlite.cpp → wrapper and high level functions for sqlite for RAG  
-      leafra_unicode_cacher.cpp → helper class for unicode, used by chunker  
-      leafra_unicode.cpp → helper class for unicode, used by chunker  
-      logger.cpp → x platform logging facilities  
-      math_utils.cpp → used for bring up of RN bridge code - can be removed  
-      platform_utils.cpp  
+        CORE --> CHAT
+        CORE --> RAG
+        RAG --> PARSE
+        PARSE --> CHUNK
+    end
 
-    third_party → these are 3p libs checked in as git submodules  
-      executorch/ → not used yet, will be useful if we’d like to support executorch  
-      executorch_builder/ → not used yet  
-      faiss-mobile/ → in memory vector database / search engine from Facebook  
-      llamacpp/ → current LLM framework we are using for the LLMs  
-      models/  
-        prebuilt/ —> this is where we put libs - and this is what core sdk links  
-      sentencepiece/ → tokenizer library by Google  
-      tensorflow/ → not used yet  
-      tensorflow_builder/ → not used yet  
+    subgraph DEPS["Inference and Data Layer"]
+        LLAMA["llama.cpp<br/>LLM Inference"]
+        ML["Core ML<br/>Embeddings"]
+        FAISS["FAISS<br/>Vector Search"]
+        SP["SentencePiece<br/>Tokenization"]
+        SQL["SQLite<br/>Persistent Storage"]
+    end
 
-install/ → final installables after a successful build  
+    RN --> RNB
+    NA -.-> NB
+    RNB --> CORE
+    NB -.-> CORE
+    CLI --> CORE
 
-native/ → bridge code from Swift/Kotlin to C++ core (not implemented yet)  
-  iOS/ → (should be named Swift)  
-  Android/ → (should be named Kotlin)  
+    CHAT --> LLAMA
+    RAG --> ML
+    RAG --> FAISS
+    RAG --> SQL
+    CHUNK --> SP
 
-react-native/ → RN bridge to core SDK (C++)  
-  iOS/ → contains bridge code and all deliverables  
-    LeafraCore.framework  
-    llama.framework  
-  Android/ → not implemented yet  
-
-docs_internal/ → internal documentation (some outdated)  
-
-utility/  
-  build.sh → START HERE: entry point for building core sdk  
-  CMakeLists.txt  
-  .gitattributes  
-  .gitignore  
-  .gitmodules  
+    classDef planned stroke-dasharray: 5 5
+    class NB,NA planned
 ```
 
 
